@@ -23,6 +23,7 @@ deploy/
   docker/               Dockerfiles and the nginx configuration
   k8s/base/             Kubernetes files shared by every environment
   k8s/overlays/         what differs: local/ and server/
+docs/                   links to real documents for trying the app
 specs/                  requirements, glossary and traceability
 ```
 
