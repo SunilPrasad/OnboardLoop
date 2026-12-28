@@ -1,0 +1,19 @@
+# Kubernetes on your own computer, using images built there.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: onboardloop
+resources:
+  - ../../base
+secretGenerator:
+  - name: onboardloop-secrets
+    envs:
+      - secrets.env
+images:
+  - name: onboardloop/migrator
+    newTag: dev
+  - name: onboardloop/api
+    newTag: dev
+  - name: onboardloop/worker
+    newTag: dev
+  - name: onboardloop/web
+    newTag: dev

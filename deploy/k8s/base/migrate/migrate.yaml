@@ -1,0 +1,44 @@
+# Updates the database tables before a new version starts. It is the only program that connects as the owner.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels:
+        app: migrate
+        database-client: "true"
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: onboardloop/migrator
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: onboardloop-secrets
+                  key: POSTGRES_PASSWORD
+            - name: ConnectionStrings__Database
+              value: Host=postgres;Database=onboardloop;Username=onboardloop_owner;Password=$(DB_PASSWORD)
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

@@ -1,0 +1,25 @@
+# The Ubuntu server.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: onboardloop
+resources:
+  - ../../base
+  - ingress.yaml
+secretGenerator:
+  - name: onboardloop-secrets
+    envs:
+      - secrets.env
+# Set newTag to the version you are releasing, so you always know what is running.
+images:
+  - name: onboardloop/migrator
+    newName: ghcr.io/sunilprasad/onboardloop-migrator
+    newTag: "0.1.0"
+  - name: onboardloop/api
+    newName: ghcr.io/sunilprasad/onboardloop-api
+    newTag: "0.1.0"
+  - name: onboardloop/worker
+    newName: ghcr.io/sunilprasad/onboardloop-worker
+    newTag: "0.1.0"
+  - name: onboardloop/web
+    newName: ghcr.io/sunilprasad/onboardloop-web
+    newTag: "0.1.0"

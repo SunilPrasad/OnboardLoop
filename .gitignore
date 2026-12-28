@@ -1,0 +1,21 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Secrets: only the .example files are committed
+.env
+secrets.env
+
+# Editors and systems
+.idea/
+.DS_Store
+Thumbs.db

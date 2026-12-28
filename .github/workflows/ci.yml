@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore OnboardLoop.slnx
+      - run: dotnet format OnboardLoop.slnx --verify-no-changes --no-restore
+      - run: dotnet test OnboardLoop.slnx --no-restore
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/App.Web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/App.Web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose build
+      - name: Check the Kubernetes files
+        run: |
+          for overlay in local server; do
+            cp deploy/k8s/overlays/$overlay/secrets.env.example deploy/k8s/overlays/$overlay/secrets.env
+            kubectl kustomize deploy/k8s/overlays/$overlay > /dev/null
+          done

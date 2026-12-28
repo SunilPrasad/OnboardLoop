@@ -1,0 +1,70 @@
+# Runs the whole app on one computer: docker compose up --build
+name: onboardloop
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18-bookworm
+    environment:
+      POSTGRES_DB: onboardloop
+      POSTGRES_USER: onboardloop_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Copy .env.example to .env first}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./deploy/k8s/base/postgres/create-app-user.sh:/docker-entrypoint-initdb.d/create-app-user.sh:ro
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U onboardloop_owner -d onboardloop"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: onboardloop/migrator:dev
+    build:
+      context: .
+      dockerfile: deploy/docker/dotnet.Dockerfile
+      target: migrator
+    environment:
+      ConnectionStrings__Database: Host=postgres;Database=onboardloop;Username=onboardloop_owner;Password=${POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    image: onboardloop/api:dev
+    build:
+      context: .
+      dockerfile: deploy/docker/dotnet.Dockerfile
+      target: api
+    environment: &app-environment
+      ConnectionStrings__Database: Host=postgres;Database=onboardloop;Username=app_user;Password=${APP_DB_PASSWORD}
+    depends_on: &after-migrations
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    image: onboardloop/worker:dev
+    build:
+      context: .
+      dockerfile: deploy/docker/dotnet.Dockerfile
+      target: worker
+    environment: *app-environment
+    depends_on: *after-migrations
+    restart: unless-stopped
+
+  web:
+    image: onboardloop/web:dev
+    build:
+      context: .
+      dockerfile: deploy/docker/web.Dockerfile
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
