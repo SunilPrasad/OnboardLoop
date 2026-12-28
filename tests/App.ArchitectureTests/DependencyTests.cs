@@ -12,7 +12,7 @@ public sealed class DependencyTests
         var result = Types.InAssembly(typeof(TenantId).Assembly)
             .ShouldNot()
             .HaveDependencyOnAny(
-                "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Npgsql", "App.Infrastructure", "App.Api")
+                "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Npgsql", "UglyToad", "App.Infrastructure", "App.Api")
             .GetResult();
 
         result.IsSuccessful.Should().BeTrue();

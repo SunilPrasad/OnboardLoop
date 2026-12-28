@@ -7,3 +7,10 @@
 | REQ-PLAT-001 | AC-PLAT-001.3 | `HealthTests` | Done |
 | REQ-PLAT-001 | AC-PLAT-001.4 | Docker build in CI | Done |
 | REQ-PLAT-001 | AC-PLAT-001.5 | `kubectl kustomize` in CI | Files checked; not yet run on the server |
+| REQ-DOC-001 | AC-DOC-001.1 | `PdfDocumentReaderTests`, `LineInterpreterTests` | Done |
+| REQ-DOC-001 | AC-DOC-001.2 | `PdfDocumentReaderTests`, `LineInterpreterTests` | Done |
+| REQ-DOC-001 | AC-DOC-001.3 | `ChunkerTests` | Done |
+| REQ-DOC-001 | AC-DOC-001.4 | `ChunkerTests` | Done |
+| REQ-DOC-001 | AC-DOC-001.5 | `ChunkerTests` | Done |
+| REQ-DOC-001 | AC-DOC-001.6 | `ChunkerTests` | Done |
+| REQ-DOC-001 | AC-DOC-001.7 | `ChunkerTests`, `PdfDocumentReaderTests` | Done |

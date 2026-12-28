@@ -19,3 +19,6 @@ secrets.env
 .idea/
 .DS_Store
 Thumbs.db
+
+# Downloaded sample documents; only their links are kept in docs/
+/samples/

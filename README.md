@@ -17,12 +17,15 @@ src/
   App.Web/              Angular app: core/, shared/ and features/
 tests/
   App.Domain.Tests/         fast tests of the rules
+  App.Infrastructure.Tests/ reading PDFs
   App.Api.Tests/            the API against a real PostgreSQL, started in Docker
   App.ArchitectureTests/    checks that the layers and endpoint rules are respected
 deploy/
   docker/               Dockerfiles and the nginx configuration
   k8s/base/             Kubernetes files shared by every environment
   k8s/overlays/         what differs: local/ and server/
+tools/
+  ChunkViewer/          shows how a PDF is split into chunks
 docs/                   links to real documents for trying the app
 specs/                  requirements, glossary and traceability
 ```
@@ -76,6 +79,18 @@ Add a database migration:
 dotnet tool restore
 dotnet ef migrations add <Name> --project src/App.Infrastructure --startup-project src/App.Api --output-dir Persistence/Migrations
 ```
+
+## See how a PDF is split into chunks
+
+Save a PDF from [the sample documents](docs/sample-documents.md) in a folder called `samples`, which Git ignores. Then:
+
+```bash
+dotnet run --project tools/ChunkViewer -- samples/medicare.pdf --page 31            # our chunks
+dotnet run --project tools/ChunkViewer -- samples/medicare.pdf --page 31 --fixed    # cut every 300 words, to compare
+dotnet run --project tools/ChunkViewer -- samples/medicare.pdf --headings           # the headings it found
+```
+
+It calls no AI and saves nothing.
 
 ## Run everything in containers
 

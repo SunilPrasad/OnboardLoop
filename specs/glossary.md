@@ -10,7 +10,7 @@ Use these words in the code, the database and the screens.
 | Project | Documents and trainings for one purpose; its name is unique within the company |
 | SourceDocument | A file uploaded to a project |
 | Outline | The headings and sections of a document |
-| Passage | A small piece of a document, stored with its embedding (often called a "chunk") |
+| Chunk | A small piece of a document, stored with its embedding |
 | Embedding | Numbers that represent the meaning of a text |
 | TrainingRequest | Who a training is for and what they should be able to do |
 | LessonPlan | The list of lessons the AI proposes and the creator approves |
