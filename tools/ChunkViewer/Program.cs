@@ -1,8 +1,10 @@
 using System.Text;
 using App.Domain.Documents;
+using App.Infrastructure.Ai;
 using App.Infrastructure.Documents;
 
-// A learning tool: shows how a PDF is split into chunks. It calls no AI and saves nothing.
+// A learning tool: shows how a PDF is split into chunks and searches them. It saves nothing.
+// Only --search calls an AI model.
 Console.OutputEncoding = Encoding.UTF8;
 
 if (args.Length == 0 || !File.Exists(args[0]))
@@ -12,10 +14,11 @@ if (args.Length == 0 || !File.Exists(args[0]))
 
         dotnet run --project tools/ChunkViewer -- <file.pdf> [options]
 
-          --page 31      only chunks that include this page
-          --find "text"  only chunks that contain this text
-          --headings     show the headings that were found, not the chunks
-          --fixed        cut every 300 words and ignore headings, to compare
+          --page 31            only chunks that include this page
+          --find "text"        only chunks that contain this text
+          --headings           show the headings that were found, not the chunks
+          --fixed              cut every 300 words and ignore headings, to compare
+          --search "question"  the 5 chunks closest in meaning; sends the text to OpenRouter
         """);
     return 1;
 }
@@ -42,6 +45,11 @@ var chunks = args.Contains("--fixed")
     ? SplitByWordCount(elements, ChunkSize.Default.TargetWords)
     : Chunker.Split(elements, ChunkSize.Default);
 
+if (args.Contains("--search"))
+{
+    return await SearchAsync(chunks, OptionValue("--search"));
+}
+
 var page = int.TryParse(OptionValue("--page"), out var number) ? number : (int?)null;
 var find = OptionValue("--find");
 for (var i = 0; i < chunks.Count; i++)
@@ -50,19 +58,45 @@ for (var i = 0; i < chunks.Count; i++)
     if ((page is null || (chunk.FirstPage <= page && page <= chunk.LastPage))
         && (find is null || chunk.Text.Contains(find, StringComparison.OrdinalIgnoreCase)))
     {
-        Console.WriteLine($"""
-            ━━━ Chunk {i + 1} · page {Pages(chunk)} · {Chunker.CountWords(chunk.Text)} words ━━━
-            {string.Join(" › ", chunk.Headings)}
-
-            {chunk.Text}
-
-            """);
+        Print($"Chunk {i + 1}", chunk);
     }
 }
 
 var sizes = chunks.Select(chunk => Chunker.CountWords(chunk.Text)).Order().ToList();
 Console.WriteLine($"{chunks.Count} chunks in the document. Words: smallest {sizes[0]}, middle {sizes[sizes.Count / 2]}, largest {sizes[^1]}.");
 return 0;
+
+static async Task<int> SearchAsync(IReadOnlyList<Chunk> chunks, string? question)
+{
+    var apiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY");
+    if (string.IsNullOrWhiteSpace(question) || string.IsNullOrWhiteSpace(apiKey))
+    {
+        Console.WriteLine("Write a question after --search, and set the environment variable OPENROUTER_API_KEY.");
+        return 1;
+    }
+
+    using var generator = OpenRouter.CreateEmbeddingGenerator(apiKey);
+    var embedder = new ChunkEmbedder(generator);
+    var embeddedChunks = await embedder.EmbedAsync(chunks, CancellationToken.None);
+    var embeddedQuestion = await embedder.EmbedAsync(question, CancellationToken.None);
+
+    foreach (var match in ChunkSearch.Closest(embeddedQuestion, embeddedChunks, count: 5))
+    {
+        Print($"Score {match.Score:0.000}", match.Chunk);
+    }
+
+    Console.WriteLine($"Compared the question with {chunks.Count} chunks. Each embedding has {embeddedQuestion.Length} numbers.");
+    return 0;
+}
+
+static void Print(string title, Chunk chunk) =>
+    Console.WriteLine($"""
+        ━━━ {title} · page {Pages(chunk)} · {Chunker.CountWords(chunk.Text)} words ━━━
+        {string.Join(" › ", chunk.Headings)}
+
+        {chunk.Text}
+
+        """);
 
 string? OptionValue(string name)
 {

@@ -17,7 +17,7 @@ src/
   App.Web/              Angular app: core/, shared/ and features/
 tests/
   App.Domain.Tests/         fast tests of the rules
-  App.Infrastructure.Tests/ reading PDFs
+  App.Infrastructure.Tests/ reading PDFs and creating embeddings
   App.Api.Tests/            the API against a real PostgreSQL, started in Docker
   App.ArchitectureTests/    checks that the layers and endpoint rules are respected
 deploy/
@@ -25,7 +25,7 @@ deploy/
   k8s/base/             Kubernetes files shared by every environment
   k8s/overlays/         what differs: local/ and server/
 tools/
-  ChunkViewer/          shows how a PDF is split into chunks
+  ChunkViewer/          shows how a PDF is split into chunks, and searches them
 docs/                   links to real documents for trying the app
 specs/                  requirements, glossary and traceability
 ```
@@ -90,7 +90,16 @@ dotnet run --project tools/ChunkViewer -- samples/medicare.pdf --page 31 --fixed
 dotnet run --project tools/ChunkViewer -- samples/medicare.pdf --headings           # the headings it found
 ```
 
-It calls no AI and saves nothing.
+These call no AI and save nothing.
+
+To search the chunks by meaning, set the environment variable `OPENROUTER_API_KEY` to your
+[OpenRouter key](https://openrouter.ai/keys). Then:
+
+```bash
+dotnet run --project tools/ChunkViewer -- samples/medicare.pdf --search "nursing home after three weeks"
+```
+
+This sends the document's text to OpenRouter on every search, so use only documents you may share.
 
 ## Run everything in containers
 
