@@ -22,3 +22,6 @@ Thumbs.db
 
 # Downloaded sample documents; only their links are kept in docs/
 /samples/
+
+# Trainings written by the TrainingMaker tool
+*.training.md

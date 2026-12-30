@@ -13,5 +13,6 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/ChunkViewer/ChunkViewer.csproj" />
+    <Project Path="tools/TrainingMaker/TrainingMaker.csproj" />
   </Folder>
 </Solution>

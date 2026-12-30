@@ -20,3 +20,8 @@
 | REQ-DOC-003 | AC-DOC-003.2 | `DocumentStoreTests` | Done |
 | REQ-DOC-003 | AC-DOC-003.3 | `DocumentStoreTests` | Done |
 | REQ-DOC-003 | AC-DOC-003.4 | `DocumentStoreTests` | Done |
+| REQ-TRN-001 | AC-TRN-001.1 | `TrainingWriterTests` | Done |
+| REQ-TRN-001 | AC-TRN-001.2 | `QuoteCheckTests`, `TrainingWriterTests` | Done |
+| REQ-TRN-001 | AC-TRN-001.3 | `TrainingWriterTests` | Done |
+| REQ-TRN-001 | AC-TRN-001.4 | `TrainingCheckTests` | Done |
+| REQ-TRN-001 | AC-TRN-001.5 | `TrainingWriterTests` | Done |

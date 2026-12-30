@@ -1,6 +1,9 @@
 # Sample documents
 
-Real, public documents for trying out OnboardLoop. Only the links are kept here. The files belong to their
+Our own sample is [an information security policy](samples/information-security-policy.pdf) for a made-up
+company. To change it, edit the HTML file next to it and print it to PDF from a browser.
+
+The rest are real, public documents. Only the links are kept here. The files belong to their
 publishers, so check their terms before sharing copies. Do not commit the files.
 
 Links checked on 28 December 2026.
@@ -21,6 +24,7 @@ The Food Code has a newer 2026 edition.
 | Document | Field | Publisher | Type | Length |
 | --- | --- | --- | --- | --- |
 | [Injection safety: trainer's guide](https://www.who.int/docs/default-source/infection-prevention-and-control---training-material/is-trainer-guide.pdf) | Healthcare | World Health Organization | PDF | 56 pages, 16,000 words |
+| [Information Security End User Agreement](https://www.doa.la.gov/media/ifxpedx3/isp-enduseragreement.pdf) | Cyber security | State of Louisiana | PDF | 11 pages, 3,800 words |
 | [State Employee Handbook](https://dpm.wi.gov/Documents/DPMHandbook_Feb_2023.pdf) | HR and new-starter training | State of Wisconsin | PDF | 30 pages, 11,000 words |
 | [Fall Protection in Construction](https://www.labor.nc.gov/osh/osh-presentations/fall-protection-construction-presentation/open) | Construction safety | North Carolina Department of Labor | PowerPoint | 48 slides, with speaker notes |
 

@@ -1,10 +1,14 @@
 # OnboardLoop
 
-OnboardLoop turns a company's documents into short lessons and quizzes for its employees. It uses
-retrieval-augmented generation (RAG), so every lesson is written from the company's own material.
+OnboardLoop turns a company's document, such as a security or food safety policy, into a training for its
+employees: short lessons that teach the rules with situations from work, practice questions and a full quiz.
+Every rule is checked against the document, and a person reviews the training before employees see it.
 
-**Status:** project skeleton. The app starts, connects to its database and shows a status page.
-Sign-in, projects, uploads and AI features come next.
+**Status:** testing the quality of the AI's trainings with a command-line tool. The app itself only starts,
+connects to its database and shows a status page.
+
+Search by meaning (RAG) is built but paused. Writing a training needs the whole document, not the best matches.
+Search will be used later, for employees' questions about a document.
 
 ## Folder structure
 
@@ -26,6 +30,7 @@ deploy/
   k8s/overlays/         what differs: local/ and server/
 tools/
   ChunkViewer/          shows how a PDF is split into chunks, and searches them
+  TrainingMaker/        turns a PDF into a training, written to a file
 docs/                   links to real documents for trying the app
 specs/                  requirements, glossary and traceability
 ```
@@ -80,6 +85,24 @@ Add a database migration:
 dotnet tool restore
 dotnet ef migrations add <Name> --project src/App.Infrastructure --startup-project src/App.Api --output-dir Persistence/Migrations
 ```
+
+## Turn a PDF into a training
+
+Set the environment variable `OPENROUTER_API_KEY` to your [OpenRouter key](https://openrouter.ai/keys). Then:
+
+```bash
+dotnet run --project tools/TrainingMaker -- docs/samples/information-security-policy.pdf --for "All employees" --goal "Protect company information in everyday work"
+```
+
+It takes several minutes and saves a `.training.md` file next to the PDF. The PDF is sent to an AI model through
+OpenRouter, so use only documents you may share. Change how the AI teaches in
+`src/App.Infrastructure/Trainings/Prompts.cs`.
+
+## See an animated lesson
+
+Download [`docs/samples/spot-and-stop-scams.html`](docs/samples/spot-and-stop-scams.html) and open it in a browser,
+with the sound on. It shows how a lesson can look: pictures, a voice, subtitles and a question. AI models made the
+pictures and the voice. The scenes were written by hand; next, AI will write them from an approved lesson.
 
 ## See how a PDF is split into chunks
 
