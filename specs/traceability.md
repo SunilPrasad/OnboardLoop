@@ -16,3 +16,7 @@
 | REQ-DOC-001 | AC-DOC-001.7 | `ChunkerTests`, `PdfDocumentReaderTests` | Done |
 | REQ-DOC-002 | AC-DOC-002.1 | `ChunkEmbedderTests`, `ChunkSearchTests` | Done |
 | REQ-DOC-002 | AC-DOC-002.2 | `ChunkSearchTests` | Done |
+| REQ-DOC-003 | AC-DOC-003.1 | `DocumentStoreTests` | Done |
+| REQ-DOC-003 | AC-DOC-003.2 | `DocumentStoreTests` | Done |
+| REQ-DOC-003 | AC-DOC-003.3 | `DocumentStoreTests` | Done |
+| REQ-DOC-003 | AC-DOC-003.4 | `DocumentStoreTests` | Done |

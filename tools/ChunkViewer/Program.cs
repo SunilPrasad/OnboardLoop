@@ -2,10 +2,16 @@ using System.Text;
 using App.Domain.Documents;
 using App.Infrastructure.Ai;
 using App.Infrastructure.Documents;
+using ChunkViewer;
 
-// A learning tool: shows how a PDF is split into chunks and searches them. It saves nothing.
-// Only --search calls an AI model.
+// A learning tool: shows how a PDF is split into chunks and searches them.
+// Only the commands that say so call an AI model or save anything.
 Console.OutputEncoding = Encoding.UTF8;
+
+if (args.Contains("--search-saved"))
+{
+    return await SearchSavedAsync(OptionValue("--search-saved"));
+}
 
 if (args.Length == 0 || !File.Exists(args[0]))
 {
@@ -19,6 +25,11 @@ if (args.Length == 0 || !File.Exists(args[0]))
           --headings           show the headings that were found, not the chunks
           --fixed              cut every 300 words and ignore headings, to compare
           --search "question"  the 5 chunks closest in meaning; sends the text to OpenRouter
+          --save               embed the chunks once and save them in the local database
+
+        dotnet run --project tools/ChunkViewer -- --search-saved "question"
+
+          the 5 closest saved chunks; sends only the question to OpenRouter
         """);
     return 1;
 }
@@ -50,6 +61,11 @@ if (args.Contains("--search"))
     return await SearchAsync(chunks, OptionValue("--search"));
 }
 
+if (args.Contains("--save"))
+{
+    return await SaveAsync(Path.GetFileName(args[0]), chunks);
+}
+
 var page = int.TryParse(OptionValue("--page"), out var number) ? number : (int?)null;
 var find = OptionValue("--find");
 for (var i = 0; i < chunks.Count; i++)
@@ -68,25 +84,68 @@ return 0;
 
 static async Task<int> SearchAsync(IReadOnlyList<Chunk> chunks, string? question)
 {
-    var apiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY");
-    if (string.IsNullOrWhiteSpace(question) || string.IsNullOrWhiteSpace(apiKey))
+    if (string.IsNullOrWhiteSpace(question) || CreateEmbedder() is not { } embedder)
     {
-        Console.WriteLine("Write a question after --search, and set the environment variable OPENROUTER_API_KEY.");
-        return 1;
+        return MissingInput();
     }
 
-    using var generator = OpenRouter.CreateEmbeddingGenerator(apiKey);
-    var embedder = new ChunkEmbedder(generator);
     var embeddedChunks = await embedder.EmbedAsync(chunks, CancellationToken.None);
     var embeddedQuestion = await embedder.EmbedAsync(question, CancellationToken.None);
 
-    foreach (var match in ChunkSearch.Closest(embeddedQuestion, embeddedChunks, count: 5))
+    PrintMatches(ChunkSearch.Closest(embeddedQuestion, embeddedChunks, count: 5));
+    Console.WriteLine($"Compared the question with {chunks.Count} chunks. Each embedding has {embeddedQuestion.Length} numbers.");
+    return 0;
+}
+
+static async Task<int> SaveAsync(string name, IReadOnlyList<Chunk> chunks)
+{
+    if (CreateEmbedder() is not { } embedder)
+    {
+        return MissingInput();
+    }
+
+    Console.WriteLine(await SavedDocuments.SaveAsync(name, chunks, embedder)
+        ? $"Saved {name} with {chunks.Count} chunks."
+        : $"{name} is already saved, so nothing was sent or changed.");
+    return 0;
+}
+
+static async Task<int> SearchSavedAsync(string? question)
+{
+    if (string.IsNullOrWhiteSpace(question) || CreateEmbedder() is not { } embedder)
+    {
+        return MissingInput();
+    }
+
+    var embeddedQuestion = await embedder.EmbedAsync(question, CancellationToken.None);
+    var matches = await SavedDocuments.SearchAsync(embeddedQuestion);
+
+    PrintMatches(matches);
+    if (matches.Count == 0)
+    {
+        Console.WriteLine("Nothing is saved yet. Save a PDF first with --save.");
+    }
+
+    return 0;
+}
+
+static ChunkEmbedder? CreateEmbedder() =>
+    Environment.GetEnvironmentVariable("OPENROUTER_API_KEY") is { Length: > 0 } apiKey
+        ? new ChunkEmbedder(OpenRouter.CreateEmbeddingGenerator(apiKey))
+        : null;
+
+static int MissingInput()
+{
+    Console.WriteLine("Write a question after the search option, and set the environment variable OPENROUTER_API_KEY.");
+    return 1;
+}
+
+static void PrintMatches(IEnumerable<ChunkMatch> matches)
+{
+    foreach (var match in matches)
     {
         Print($"Score {match.Score:0.000}", match.Chunk);
     }
-
-    Console.WriteLine($"Compared the question with {chunks.Count} chunks. Each embedding has {embeddedQuestion.Length} numbers.");
-    return 0;
 }
 
 static void Print(string title, Chunk chunk) =>

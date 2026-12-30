@@ -2,7 +2,12 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
+    <!-- The same local connection string as the API and the worker. -->
+    <UserSecretsId>onboardloop-app</UserSecretsId>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\App.Infrastructure\App.Infrastructure.csproj" />
   </ItemGroup>

@@ -17,6 +17,6 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
 
         var options = new DbContextOptionsBuilder<AppDbContext>();
         options.UseAppDatabase(connectionString);
-        return new AppDbContext(options.Options);
+        return new AppDbContext(options.Options, new CurrentTenant());
     }
 }

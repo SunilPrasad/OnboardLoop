@@ -1,3 +1,4 @@
+using App.Infrastructure.Documents;
 using App.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -22,10 +23,16 @@ public static class InfrastructureServices
             options.UseAppDatabase(connectionString);
         });
 
+        services.AddScoped<CurrentTenant>();
+        services.AddScoped<DocumentStore>();
+
         return services;
     }
 
     internal static DbContextOptionsBuilder UseAppDatabase(
         this DbContextOptionsBuilder options, string connectionString) =>
-        options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention();
+        options
+            .UseNpgsql(connectionString, npgsql => npgsql.UseVector())
+            .UseSnakeCaseNamingConvention()
+            .AddInterceptors(new TenantConnectionInterceptor());
 }

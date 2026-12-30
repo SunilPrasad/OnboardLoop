@@ -10,5 +10,4 @@ The embedding model is `openai/text-embedding-3-small`, used through OpenRouter.
 
 ## Not built yet
 
-- Embeddings are not saved. The viewer creates them again for every search. They will be stored in PostgreSQL.
 - A search always gives results, even when the document does not contain the answer.

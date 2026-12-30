@@ -14,6 +14,10 @@
     <ProjectReference Include="..\..\src\App.Api\App.Api.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The same script that creates the restricted database user in deployment. -->
+    <None Include="..\..\deploy\k8s\base\postgres\create-app-user.sh" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="FluentAssertions" />
     <Using Include="Xunit" />
   </ItemGroup>

@@ -40,16 +40,17 @@ cp .env.example .env                        # once; then choose your own passwor
 docker compose up -d postgres               # the database, on port 5433
 ```
 
-Tell the API and the worker how to reach the database, once. Use the `APP_DB_PASSWORD` from `.env`:
+Tell the API and the worker how to reach the database, once. Use `127.0.0.1`: on Windows, `localhost` can add
+seconds to every connection. Use the `APP_DB_PASSWORD` from `.env`:
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:Database" "Host=localhost;Port=5433;Database=onboardloop;Username=app_user;Password=..." --project src/App.Api
+dotnet user-secrets set "ConnectionStrings:Database" "Host=127.0.0.1;Port=5433;Database=onboardloop;Username=app_user;Password=..." --project src/App.Api
 ```
 
 Create or update the tables, using the owner and the `POSTGRES_PASSWORD` from `.env` (PowerShell):
 
 ```powershell
-$env:ConnectionStrings__Database = "Host=localhost;Port=5433;Database=onboardloop;Username=onboardloop_owner;Password=..."
+$env:ConnectionStrings__Database = "Host=127.0.0.1;Port=5433;Database=onboardloop;Username=onboardloop_owner;Password=..."
 dotnet tool restore
 dotnet ef database update --project src/App.Infrastructure --startup-project src/App.Api
 Remove-Item Env:ConnectionStrings__Database
@@ -100,6 +101,14 @@ dotnet run --project tools/ChunkViewer -- samples/medicare.pdf --search "nursing
 ```
 
 This sends the document's text to OpenRouter on every search, so use only documents you may share.
+
+To embed the document only once, save it in the local database and search there. The database must be
+running, with its tables up to date:
+
+```bash
+dotnet run --project tools/ChunkViewer -- samples/medicare.pdf --save
+dotnet run --project tools/ChunkViewer -- --search-saved "nursing home after three weeks"
+```
 
 ## Run everything in containers
 
