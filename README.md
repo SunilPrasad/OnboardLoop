@@ -94,7 +94,13 @@ Set the environment variable `OPENROUTER_API_KEY` to your [OpenRouter key](https
 dotnet run --project tools/TrainingMaker -- docs/samples/information-security-policy.pdf --for "All employees" --goal "Protect company information in everyday work"
 ```
 
-It takes several minutes and saves a `.training.md` file next to the PDF. The PDF is sent to an AI model through
+It takes several minutes and saves the training next to the PDF: `.training.md` to read and `.training.json` for the
+next step, which writes the storyboard of an animated lesson:
+
+```bash
+dotnet run --project tools/TrainingMaker -- docs/samples/information-security-policy.training.json --storyboard 3
+```
+The PDF is sent to an AI model through
 OpenRouter, so use only documents you may share. Change how the AI teaches in
 `src/App.Infrastructure/Trainings/Prompts.cs`.
 

@@ -9,7 +9,7 @@ namespace App.Domain.Trainings;
 /// </summary>
 public sealed class QuoteCheck
 {
-    private const int MinimumLength = 15;
+    private const int MinimumLength = 10;
 
     private readonly string _text;
     private readonly List<(int Start, int PageNumber)> _pageStarts = [];

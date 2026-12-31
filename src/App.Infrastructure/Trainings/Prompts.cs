@@ -76,4 +76,52 @@ internal static class Prompts
 
         Invented people and situations are fine, and so are general reasons. Do not report style.
         """;
+
+    public const string WriteStoryboard = """
+        You direct short animated lessons for employees: drawings, a narrator, words on screen and one question.
+        Turn the approved lesson into a story of 8 to 10 scenes. The narrator says 120 to 170 words in total.
+
+        Story:
+        - Tell one story about one person at this kind of workplace, who meets the problem, is unsure, and then
+          does the right thing. Show it; do not lecture.
+        - Order: a normal moment; the problem; why it matters; the warning signs or the choice; the question; the
+          right action, step by step; how it ends well; a last scene with 2 to 4 lines to remember.
+        - Teach the most important rules of the lesson, not all of them. Leave the rest to the text.
+
+        Voice:
+        - One or two short spoken sentences for each scene, at most 25 words. Friendly and calm. No lists, no
+          brackets, no abbreviations that sound strange when read aloud.
+
+        Scene kinds:
+        - Picture: a drawing with up to 4 labels. Use Do and DoNot labels for right and wrong actions.
+          A label says the same thing as the voice at that moment, only shorter. Never add a rule in a label that the
+          voice does not say, and never make it broader: "Sick: stay home" is wrong when the rule is only about
+          vomiting.
+        - Message: an email, order, sign or form. Use it when the exact words matter. To let the employee look for
+          warning signs, show it first without highlights, and again in a later scene with highlights.
+        - Speech: a person says one short line.
+        - Question: the person in the story must decide. Exactly one, after the problem is clear and before the
+          right action is shown. One correct answer and three wrong ones that sensible people would choose, with
+          feedback that says what would happen and then the rule.
+
+        Pictures:
+        - Say who, where, doing what, and the feeling. Keep the same place where the story allows it.
+        - Never ask for text, numbers, clocks, screens facing the viewer or logos, because drawings get them wrong.
+        - Also describe a picture for messages and questions; it is shown behind them.
+
+        You may invent people and situations. Never invent or change a rule, limit, contact or procedure: these come
+        only from the key points. If a key point says "should", do not turn it into "must".
+        """;
+
+    public const string ReviewStoryboard = """
+        You check the storyboard of an animated lesson before money is spent on pictures and voice. Compare it with
+        the key points, which are the only source of rules. Report:
+
+        - a rule, limit, contact or procedure that the key points do not say, or that is stronger or weaker
+        - a wrong answer that is also correct, or a correct answer that is not clearly best
+        - a scene where the picture, voice and labels do not fit together, or a jump in the story
+        - something shown as right that breaks a rule, also when it is only in a picture
+
+        Invented people and situations are fine. Do not report style.
+        """;
 }

@@ -1,5 +1,5 @@
-using System.Text.Json;
 using App.Domain.Trainings;
+using App.Infrastructure.Ai;
 using Microsoft.Extensions.AI;
 
 namespace App.Infrastructure.Trainings;
@@ -26,24 +26,21 @@ public sealed class TrainingWriter(IChatClient chat, Action<string> report)
 {
     private const int MinimumQuizQuestions = 10;
 
-    private static readonly JsonSerializerOptions _json = new(AIJsonUtilities.DefaultOptions);
-
-    private long _inputTokens;
-    private long _outputTokens;
+    private readonly StructuredChat _chat = new(chat);
 
     public async Task<TrainingDraft> WriteAsync(
         ReadOnlyMemory<byte> pdf, QuoteCheck quoteCheck, TrainingRequest request, CancellationToken cancellationToken)
     {
         report("1/5 Reading the document and listing its key points...");
-        var found = await AskAsync<KeyPointsAnswer>(
+        var found = await _chat.AskAsync<KeyPointsAnswer>(
             Prompts.FindKeyPoints,
             [new DataContent(pdf, "application/pdf") { Name = "document.pdf" }, new TextContent("List the key points of this document.")],
             cancellationToken);
         var (keyPoints, rejected) = CheckQuotes(found.KeyPoints, quoteCheck);
 
         report($"2/5 Planning lessons from {keyPoints.Count} key points...");
-        var plan = await AskAsync<PlanAnswer>(
-            Prompts.Plan, $"{ToText(request)}\n\n{ToText(keyPoints)}", cancellationToken);
+        var plan = await _chat.AskAsync<PlanAnswer>(
+            Prompts.Plan, $"{ToText(request)}\n\n{TrainingText.Write(keyPoints)}", cancellationToken);
         var planned = NumberObjectives(plan);
 
         report($"3/5 Writing {planned.Count} lessons...");
@@ -54,28 +51,28 @@ public sealed class TrainingWriter(IChatClient chat, Action<string> report)
         var objectiveCount = lessons.Sum(lesson => lesson.Objectives.Count);
         var used = lessons.SelectMany(lesson => lesson.Objectives).SelectMany(o => o.KeyPointNumbers).ToHashSet();
         var usedKeyPoints = keyPoints.Where(point => used.Contains(point.Number)).ToList();
-        var quiz = await AskAsync<QuizAnswer>(
+        var quiz = await _chat.AskAsync<QuizAnswer>(
             Prompts.WriteQuiz,
             $"""
             {ToText(request)}
 
             Write {Math.Max(MinimumQuizQuestions, objectiveCount)} questions.
 
-            {ToText(usedKeyPoints)}
+            {TrainingText.Write(usedKeyPoints)}
 
             Lessons:
-            {JsonSerializer.Serialize(lessons, _json)}
+            {StructuredChat.ToJson(lessons)}
             """,
             cancellationToken);
         var training = new Training(plan.Title, keyPoints, lessons, quiz.Questions);
 
         report("5/5 Checking the training against the document...");
-        var review = await AskAsync<ReviewAnswer>(
+        var review = await _chat.AskAsync<ReviewAnswer>(
             Prompts.Review,
-            $"{ToText(usedKeyPoints)}\n\nTraining:\n{JsonSerializer.Serialize(new { lessons, fullQuiz = quiz.Questions }, _json)}",
+            $"{TrainingText.Write(usedKeyPoints)}\n\nTraining:\n{StructuredChat.ToJson(new { lessons, fullQuiz = quiz.Questions })}",
             cancellationToken);
 
-        report($"Done. The AI read {_inputTokens:N0} tokens and wrote {_outputTokens:N0}.");
+        report($"Done. {_chat.Usage}");
         return new TrainingDraft(
             training,
             plan.LeftOut,
@@ -92,7 +89,7 @@ public sealed class TrainingWriter(IChatClient chat, Action<string> report)
         CancellationToken cancellationToken)
     {
         var used = lesson.Objectives.SelectMany(objective => objective.KeyPointNumbers).ToHashSet();
-        var written = await AskAsync<LessonAnswer>(
+        var written = await _chat.AskAsync<LessonAnswer>(
             Prompts.WriteLesson,
             $"""
             {ToText(request)}
@@ -101,39 +98,12 @@ public sealed class TrainingWriter(IChatClient chat, Action<string> report)
             Write this lesson: {lesson.Title}
 
             Objectives:
-            {JsonSerializer.Serialize(lesson.Objectives, _json)}
+            {StructuredChat.ToJson(lesson.Objectives)}
 
-            {ToText(keyPoints.Where(point => used.Contains(point.Number)))}
+            {TrainingText.Write(keyPoints.Where(point => used.Contains(point.Number)))}
             """,
             cancellationToken);
         return lesson with { Text = written.Text, PracticeQuestions = written.PracticeQuestions };
-    }
-
-    private Task<T> AskAsync<T>(string instructions, string material, CancellationToken cancellationToken) =>
-        AskAsync<T>(instructions, [new TextContent(material)], cancellationToken);
-
-    private async Task<T> AskAsync<T>(string instructions, IList<AIContent> material, CancellationToken cancellationToken)
-    {
-        var options = new ChatOptions
-        {
-            // Structured output: the answer must be JSON in the shape of T.
-            ResponseFormat = ChatResponseFormat.ForJsonSchema<T>(_json),
-            MaxOutputTokens = 32_000,
-        };
-        var response = await chat.GetResponseAsync(
-            [new ChatMessage(ChatRole.System, instructions), new ChatMessage(ChatRole.User, material)],
-            options,
-            cancellationToken);
-
-        Interlocked.Add(ref _inputTokens, response.Usage?.InputTokenCount ?? 0);
-        Interlocked.Add(ref _outputTokens, response.Usage?.OutputTokenCount ?? 0);
-        if (response.FinishReason == ChatFinishReason.Length)
-        {
-            throw new InvalidOperationException("The AI's answer was too long and was cut off.");
-        }
-
-        return JsonSerializer.Deserialize<T>(response.Text, _json)
-            ?? throw new InvalidOperationException("The AI gave an empty answer.");
     }
 
     private static (List<KeyPoint> KeyPoints, List<string> Rejected) CheckQuotes(
@@ -168,8 +138,4 @@ public sealed class TrainingWriter(IChatClient chat, Action<string> report)
 
     private static string ToText(TrainingRequest request) =>
         $"Training request:\nFor: {request.Audience}\nGoal: {request.Goal}";
-
-    private static string ToText(IEnumerable<KeyPoint> keyPoints) =>
-        "Key points:\n" + string.Join('\n', keyPoints.Select(
-            point => $"{point.Number}. {point.Statement} (document: \"{point.Quote}\")"));
 }

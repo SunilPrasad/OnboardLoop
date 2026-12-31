@@ -19,6 +19,8 @@ Use these words in the code, the database and the screens.
 | Training | Lessons, their practice questions and one full quiz |
 | Lesson | A short text to read, followed by practice questions |
 | PracticeQuestion | A question in a lesson, with feedback for every answer; it does not count towards passing |
+| Storyboard | The script of an animated lesson: its characters and scenes |
+| Scene | One step of a storyboard: a picture, message, speech or question, with the narrator's words |
 | FullQuiz | The quiz at the end of a training that decides pass or fail |
 | QuizAttempt | One recorded try at a full quiz |
 | PassMark | The score needed to pass; 80% unless the training says otherwise |

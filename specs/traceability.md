@@ -25,3 +25,7 @@
 | REQ-TRN-001 | AC-TRN-001.3 | `TrainingWriterTests` | Done |
 | REQ-TRN-001 | AC-TRN-001.4 | `TrainingCheckTests` | Done |
 | REQ-TRN-001 | AC-TRN-001.5 | `TrainingWriterTests` | Done |
+| REQ-TRN-002 | AC-TRN-002.1 | `StoryboardWriterTests` | Done |
+| REQ-TRN-002 | AC-TRN-002.2 | `StoryboardCheckTests` | Done |
+| REQ-TRN-002 | AC-TRN-002.3 | `StoryboardWriterTests` | Done |
+| REQ-TRN-002 | AC-TRN-002.4 | `StoryboardWriterTests` | Done |

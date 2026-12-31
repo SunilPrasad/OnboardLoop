@@ -1,7 +1,8 @@
 # Sample documents
 
-Our own sample is [an information security policy](samples/information-security-policy.pdf) for a made-up
-company. To change it, edit the HTML file next to it and print it to PDF from a browser.
+Our own samples are for made-up companies: [an information security policy](samples/information-security-policy.pdf)
+and [food safety rules](samples/food-safety-policy.pdf). To change one, edit the HTML file next to it and print it to
+PDF from a browser.
 
 The rest are real, public documents. Only the links are kept here. The files belong to their
 publishers, so check their terms before sharing copies. Do not commit the files.

@@ -25,3 +25,6 @@ Thumbs.db
 
 # Trainings written by the TrainingMaker tool
 *.training.md
+*.training.json
+*.storyboard.md
+*.storyboard.json
